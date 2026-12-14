@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "BACKWARD_ENTAILMENT": 5286,
+    "EQUIVALENCE": 4812,
+    "FORWARD_ENTAILMENT": 5286,
+    "NEGATIVE_OTHER": 2868
+  },
+  "label": "FORWARD_ENTAILMENT"
+}

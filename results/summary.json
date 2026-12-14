@@ -1,0 +1,619 @@
+{
+  "best_on_dev_weighted_f1": "encoder_consistency_decode_forced",
+  "environment": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.10.11",
+    "scikit-learn": "1.5.2",
+    "torch": "2.2.2+cpu",
+    "transformers": "4.46.3"
+  },
+  "lexical_other_tracks": {
+    "2": {
+      "length_direction": {
+        "mean": {
+          "accuracy": 0.5424242424242425,
+          "hard_cons": 0.6462093862815884,
+          "macro_f1": 0.3789083696241491,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.4326421524696866
+        },
+        "runs": [
+          {
+            "accuracy": 0.5424242424242425,
+            "hard_cons": 0.6462093862815884,
+            "macro_f1": 0.3789083696241491,
+            "soft_cons": 1.0,
+            "weighted_f1": 0.4326421524696866
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "majority": {
+        "mean": {
+          "accuracy": 0.2878787878787879,
+          "hard_cons": 0.0,
+          "macro_f1": 0.11176470588235295,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.12869875222816402
+        },
+        "runs": [
+          {
+            "accuracy": 0.2878787878787879,
+            "hard_cons": 0.0,
+            "macro_f1": 0.11176470588235295,
+            "soft_cons": 0.0,
+            "weighted_f1": 0.12869875222816402
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_concat": {
+        "mean": {
+          "accuracy": 0.3484848484848485,
+          "hard_cons": 0.19133574007220217,
+          "macro_f1": 0.3493032693986838,
+          "soft_cons": 0.3140794223826715,
+          "weighted_f1": 0.35473289273574127
+        },
+        "runs": [
+          {
+            "accuracy": 0.3484848484848485,
+            "hard_cons": 0.19133574007220217,
+            "macro_f1": 0.3493032693986838,
+            "soft_cons": 0.3140794223826715,
+            "weighted_f1": 0.35473289273574127
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_directional": {
+        "mean": {
+          "accuracy": 0.5818181818181818,
+          "hard_cons": 0.5667870036101083,
+          "macro_f1": 0.550523541351957,
+          "soft_cons": 0.7472924187725631,
+          "weighted_f1": 0.5743835749668061
+        },
+        "runs": [
+          {
+            "accuracy": 0.5818181818181818,
+            "hard_cons": 0.5667870036101083,
+            "macro_f1": 0.550523541351957,
+            "soft_cons": 0.7472924187725631,
+            "weighted_f1": 0.5743835749668061
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      }
+    },
+    "3": {
+      "length_direction": {
+        "mean": {
+          "accuracy": 0.5242424242424243,
+          "hard_cons": 0.6245487364620939,
+          "macro_f1": 0.36584384246443497,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.4181893282372833
+        },
+        "runs": [
+          {
+            "accuracy": 0.5242424242424243,
+            "hard_cons": 0.6245487364620939,
+            "macro_f1": 0.36584384246443497,
+            "soft_cons": 1.0,
+            "weighted_f1": 0.4181893282372833
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "majority": {
+        "mean": {
+          "accuracy": 0.2878787878787879,
+          "hard_cons": 0.0,
+          "macro_f1": 0.11176470588235295,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.12869875222816402
+        },
+        "runs": [
+          {
+            "accuracy": 0.2878787878787879,
+            "hard_cons": 0.0,
+            "macro_f1": 0.11176470588235295,
+            "soft_cons": 0.0,
+            "weighted_f1": 0.12869875222816402
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_concat": {
+        "mean": {
+          "accuracy": 0.36666666666666664,
+          "hard_cons": 0.20938628158844766,
+          "macro_f1": 0.36607262826156484,
+          "soft_cons": 0.35018050541516244,
+          "weighted_f1": 0.36904169562857136
+        },
+        "runs": [
+          {
+            "accuracy": 0.36666666666666664,
+            "hard_cons": 0.20938628158844766,
+            "macro_f1": 0.36607262826156484,
+            "soft_cons": 0.35018050541516244,
+            "weighted_f1": 0.36904169562857136
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_directional": {
+        "mean": {
+          "accuracy": 0.5878787878787879,
+          "hard_cons": 0.5703971119133574,
+          "macro_f1": 0.5607832756661988,
+          "soft_cons": 0.7581227436823105,
+          "weighted_f1": 0.5862685819941816
+        },
+        "runs": [
+          {
+            "accuracy": 0.5878787878787879,
+            "hard_cons": 0.5703971119133574,
+            "macro_f1": 0.5607832756661988,
+            "soft_cons": 0.7581227436823105,
+            "weighted_f1": 0.5862685819941816
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      }
+    },
+    "4": {
+      "length_direction": {
+        "mean": {
+          "accuracy": 0.49242424242424243,
+          "hard_cons": 0.5866425992779783,
+          "macro_f1": 0.32747105126162757,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.37586041269175524
+        },
+        "runs": [
+          {
+            "accuracy": 0.49242424242424243,
+            "hard_cons": 0.5866425992779783,
+            "macro_f1": 0.32747105126162757,
+            "soft_cons": 1.0,
+            "weighted_f1": 0.37586041269175524
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "majority": {
+        "mean": {
+          "accuracy": 0.2878787878787879,
+          "hard_cons": 0.0,
+          "macro_f1": 0.11176470588235295,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.12869875222816402
+        },
+        "runs": [
+          {
+            "accuracy": 0.2878787878787879,
+            "hard_cons": 0.0,
+            "macro_f1": 0.11176470588235295,
+            "soft_cons": 0.0,
+            "weighted_f1": 0.12869875222816402
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_concat": {
+        "mean": {
+          "accuracy": 0.36237373737373735,
+          "hard_cons": 0.2148014440433213,
+          "macro_f1": 0.36172615297689925,
+          "soft_cons": 0.3766546329723225,
+          "weighted_f1": 0.3672633874735525
+        },
+        "runs": [
+          {
+            "accuracy": 0.36237373737373735,
+            "hard_cons": 0.2148014440433213,
+            "macro_f1": 0.36172615297689925,
+            "soft_cons": 0.3766546329723225,
+            "weighted_f1": 0.3672633874735525
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      },
+      "tfidf_directional": {
+        "mean": {
+          "accuracy": 0.5684343434343434,
+          "hard_cons": 0.585439229843562,
+          "macro_f1": 0.5263631986487768,
+          "soft_cons": 0.8098676293622142,
+          "weighted_f1": 0.5573395413250283
+        },
+        "runs": [
+          {
+            "accuracy": 0.5684343434343434,
+            "hard_cons": 0.585439229843562,
+            "macro_f1": 0.5263631986487768,
+            "soft_cons": 0.8098676293622142,
+            "weighted_f1": 0.5573395413250283
+          }
+        ],
+        "std": {
+          "accuracy": 0.0,
+          "hard_cons": 0.0,
+          "macro_f1": 0.0,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.0
+        }
+      }
+    }
+  },
+  "notes": {
+    "encoder_ce": "Fine-tuned 4-layer uncased BERT cross-encoder with cross-entropy only.",
+    "encoder_consistency": "Same cross-encoder recipe as encoder_ce, plus a symmetric KL penalty that ties a pair to its reversed order.",
+    "encoder_consistency_decode": "encoder_consistency logits after agreement decoding. The two directions are averaged in one label space, then the partner receives the reversed label.",
+    "encoder_consistency_decode_forced": "Same agreement decoding, with NEGATIVE_OTHER masked out so every linked pair receives a reversible label.",
+    "length_direction": "Longer text1 is FORWARD_ENTAILMENT, shorter text1 is BACKWARD_ENTAILMENT, equal character length is EQUIVALENCE. Uses no training labels.",
+    "majority": "Most frequent training label. Exact ties break toward the earlier official label.",
+    "tfidf_concat": "Word and character TF-IDF of the two phrases joined into one string, then logistic regression.",
+    "tfidf_directional": "Separate TF-IDF vectors for each phrase, plus overlap and length features, then logistic regression."
+  },
+  "official_data_commit": "2c3e909bfa263a583976d30e2f3fcfc43fedff20",
+  "primary_system": "encoder_consistency_decode",
+  "recipe": {
+    "batch_size": 32,
+    "consistency_lambda": 0.5,
+    "epochs": 8,
+    "learning_rate": 5e-05,
+    "max_length": 64,
+    "model": "google/bert_uncased_L-4_H-256_A-4",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "tfidf_seed": 42,
+    "weight_decay": 0.01
+  },
+  "systems": {
+    "encoder_ce": {
+      "mean": {
+        "accuracy": 0.6434343434343434,
+        "hard_cons": 0.631768953068592,
+        "macro_f1": 0.6118850076111434,
+        "soft_cons": 0.7412755716004814,
+        "weighted_f1": 0.6418728725464142
+      },
+      "runs": [
+        {
+          "accuracy": 0.6439393939393939,
+          "hard_cons": 0.631768953068592,
+          "macro_f1": 0.6142373538818293,
+          "seed": 42,
+          "soft_cons": 0.7509025270758123,
+          "weighted_f1": 0.6402994739124979
+        },
+        {
+          "accuracy": 0.6257575757575757,
+          "hard_cons": 0.6101083032490975,
+          "macro_f1": 0.5960498036157351,
+          "seed": 43,
+          "soft_cons": 0.7292418772563177,
+          "weighted_f1": 0.6278316999465697
+        },
+        {
+          "accuracy": 0.6606060606060606,
+          "hard_cons": 0.6534296028880866,
+          "macro_f1": 0.6253678653358656,
+          "seed": 44,
+          "soft_cons": 0.7436823104693141,
+          "weighted_f1": 0.6574874437801752
+        }
+      ],
+      "std": {
+        "accuracy": 0.017429731239128714,
+        "hard_cons": 0.02166064981949456,
+        "macro_f1": 0.014799909982471285,
+        "soft_cons": 0.011029063044418376,
+        "weighted_f1": 0.014890348317853911
+      }
+    },
+    "encoder_consistency": {
+      "mean": {
+        "accuracy": 0.646969696969697,
+        "hard_cons": 0.6401925391095067,
+        "macro_f1": 0.6198778106961064,
+        "soft_cons": 0.7593261131167268,
+        "weighted_f1": 0.6487566319606763
+      },
+      "runs": [
+        {
+          "accuracy": 0.6333333333333333,
+          "hard_cons": 0.628158844765343,
+          "macro_f1": 0.6037845284699139,
+          "seed": 42,
+          "soft_cons": 0.7581227436823105,
+          "weighted_f1": 0.6343605910803252
+        },
+        {
+          "accuracy": 0.6621212121212121,
+          "hard_cons": 0.6570397111913358,
+          "macro_f1": 0.6354215915041153,
+          "seed": 43,
+          "soft_cons": 0.776173285198556,
+          "weighted_f1": 0.6625535845772266
+        },
+        {
+          "accuracy": 0.6454545454545455,
+          "hard_cons": 0.6353790613718412,
+          "macro_f1": 0.6204273121142898,
+          "seed": 44,
+          "soft_cons": 0.7436823104693141,
+          "weighted_f1": 0.6493557202244773
+        }
+      ],
+      "std": {
+        "accuracy": 0.014453624263893121,
+        "hard_cons": 0.015030079418528016,
+        "macro_f1": 0.015825688080268303,
+        "soft_cons": 0.01627887997408988,
+        "weighted_f1": 0.014106041281661886
+      }
+    },
+    "encoder_consistency_decode": {
+      "mean": {
+        "accuracy": 0.6505050505050506,
+        "hard_cons": 0.6919374247894104,
+        "macro_f1": 0.6236109983484422,
+        "soft_cons": 0.8555956678700362,
+        "weighted_f1": 0.6533134287978527
+      },
+      "runs": [
+        {
+          "accuracy": 0.6272727272727273,
+          "hard_cons": 0.6714801444043321,
+          "macro_f1": 0.5984375970104472,
+          "seed": 42,
+          "soft_cons": 0.8483754512635379,
+          "weighted_f1": 0.6294767897660752
+        },
+        {
+          "accuracy": 0.6712121212121213,
+          "hard_cons": 0.7111913357400722,
+          "macro_f1": 0.6446560588961483,
+          "seed": 43,
+          "soft_cons": 0.8736462093862816,
+          "weighted_f1": 0.6720242229911524
+        },
+        {
+          "accuracy": 0.6530303030303031,
+          "hard_cons": 0.6931407942238267,
+          "macro_f1": 0.6277393391387314,
+          "seed": 44,
+          "soft_cons": 0.8447653429602888,
+          "weighted_f1": 0.6584392736363306
+        }
+      ],
+      "std": {
+        "accuracy": 0.022078275751913533,
+        "hard_cons": 0.019882926163487736,
+        "macro_f1": 0.02338416030202015,
+        "soft_cons": 0.0157360972690999,
+        "weighted_f1": 0.02173192887186299
+      }
+    },
+    "encoder_consistency_decode_forced": {
+      "mean": {
+        "accuracy": 0.7171717171717171,
+        "hard_cons": 0.7713598074608905,
+        "macro_f1": 0.6971795540225548,
+        "soft_cons": 1.0,
+        "weighted_f1": 0.7103147271916109
+      },
+      "runs": [
+        {
+          "accuracy": 0.7,
+          "hard_cons": 0.7581227436823105,
+          "macro_f1": 0.6752086267233444,
+          "seed": 42,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.6903369932087682
+        },
+        {
+          "accuracy": 0.740909090909091,
+          "hard_cons": 0.7942238267148014,
+          "macro_f1": 0.7223209491808424,
+          "seed": 43,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.735132692865786
+        },
+        {
+          "accuracy": 0.7106060606060606,
+          "hard_cons": 0.7617328519855595,
+          "macro_f1": 0.6940090861634779,
+          "seed": 44,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.7054744955002786
+        }
+      ],
+      "std": {
+        "accuracy": 0.02123015106766036,
+        "hard_cons": 0.019882926163487722,
+        "macro_f1": 0.023715641076489997,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.022786718918259584
+      }
+    },
+    "length_direction": {
+      "mean": {
+        "accuracy": 0.5303030303030303,
+        "hard_cons": 0.631768953068592,
+        "macro_f1": 0.3680278912131567,
+        "soft_cons": 1.0,
+        "weighted_f1": 0.4205573696797966
+      },
+      "runs": [
+        {
+          "accuracy": 0.5303030303030303,
+          "hard_cons": 0.631768953068592,
+          "macro_f1": 0.3680278912131567,
+          "soft_cons": 1.0,
+          "weighted_f1": 0.4205573696797966
+        }
+      ],
+      "std": {
+        "accuracy": 0.0,
+        "hard_cons": 0.0,
+        "macro_f1": 0.0,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.0
+      }
+    },
+    "majority": {
+      "mean": {
+        "accuracy": 0.2878787878787879,
+        "hard_cons": 0.0,
+        "macro_f1": 0.11176470588235295,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.12869875222816402
+      },
+      "runs": [
+        {
+          "accuracy": 0.2878787878787879,
+          "hard_cons": 0.0,
+          "macro_f1": 0.11176470588235295,
+          "soft_cons": 0.0,
+          "weighted_f1": 0.12869875222816402
+        }
+      ],
+      "std": {
+        "accuracy": 0.0,
+        "hard_cons": 0.0,
+        "macro_f1": 0.0,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.0
+      }
+    },
+    "tfidf_concat": {
+      "mean": {
+        "accuracy": 0.38333333333333336,
+        "hard_cons": 0.20938628158844766,
+        "macro_f1": 0.3839227381526969,
+        "soft_cons": 0.33574007220216606,
+        "weighted_f1": 0.38677909718437953
+      },
+      "runs": [
+        {
+          "accuracy": 0.38333333333333336,
+          "hard_cons": 0.20938628158844766,
+          "macro_f1": 0.3839227381526969,
+          "soft_cons": 0.33574007220216606,
+          "weighted_f1": 0.38677909718437953
+        }
+      ],
+      "std": {
+        "accuracy": 0.0,
+        "hard_cons": 0.0,
+        "macro_f1": 0.0,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.0
+      }
+    },
+    "tfidf_directional": {
+      "mean": {
+        "accuracy": 0.6121212121212121,
+        "hard_cons": 0.5992779783393501,
+        "macro_f1": 0.5859125452622663,
+        "soft_cons": 0.7653429602888087,
+        "weighted_f1": 0.6134085093541402
+      },
+      "runs": [
+        {
+          "accuracy": 0.6121212121212121,
+          "hard_cons": 0.5992779783393501,
+          "macro_f1": 0.5859125452622663,
+          "soft_cons": 0.7653429602888087,
+          "weighted_f1": 0.6134085093541402
+        }
+      ],
+      "std": {
+        "accuracy": 0.0,
+        "hard_cons": 0.0,
+        "macro_f1": 0.0,
+        "soft_cons": 0.0,
+        "weighted_f1": 0.0
+      }
+    }
+  },
+  "task": "SemEval-2027 Task 2 DiCo-NLI",
+  "track": 1
+}

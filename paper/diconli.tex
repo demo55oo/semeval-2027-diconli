@@ -1,0 +1,473 @@
+\documentclass[11pt]{article}
+
+\usepackage[preprint]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Agreement Decoding for Directional Phrase Inference:\\
+SemEval-2027 Task 2, Track 1}
+
+\author{Name required \and Name required \and Name required \and Name required}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We describe a system for SemEval-2027 Task 2, DiCo-NLI, Track 1 (English).
+The task asks for one of four labels on an ordered pair of phrases, and it scores both classification and compatibility with a deterministic reversal map.
+Our primary system is a 4-layer uncased BERT cross-encoder trained with class-balanced cross-entropy and a symmetric KL penalty between a pair and its swapped order.
+At decode time the two directions are averaged in one label space, and the partner receives the reversed label.
+On the official development split, over seeds 42, 43, and 44, this system reaches weighted F1 $0.6533 \pm 0.0217$, SoftCons $0.8556 \pm 0.0157$, and HardCons $0.6919 \pm 0.0199$.
+A directional TF-IDF baseline already reaches weighted F1 $0.6134$.
+A length rule reaches SoftCons $1$ with weighted F1 only $0.4206$, which shows that consistency and correctness are different quantities.
+The official test window opens on 10 January 2027, so this paper reports development scores only.
+\end{abstract}
+
+\section{Introduction}
+
+Phrase-level natural language inference asks whether one short expression entails another, restates it, or stands in some other relation.
+DiCo-NLI adds a second requirement: the decision for a pair and the decision for the reversed pair must follow a fixed map \citep{dico-nli-task-2027}.
+Equivalence reverses to equivalence.
+Forward entailment reverses to backward entailment, and the converse holds.
+The fourth label, \texttt{NEGATIVE\_OTHER}, is outside that map.
+A system can therefore be right on single items and inconsistent under reversal, or internally consistent and wrong.
+The official scorer reports both behaviors.
+
+The phrases come from PhrasIS, which decomposes image captions and news headlines into aligned chunks \citep{lopez-gazpio-etal-2024-phrasis}.
+The task is related in spirit to the reversal curse of \citet{berglund-etal-2024-reversal}, but the organizers state that it is a controlled evaluation of directional decisions, not a direct test of parametric factual reversal.
+A pilot study of logical coherence on fine-grained NLI is reported by \citet{apaolaza-larraya-etal-2026-assessing}.
+Those pilot numbers are on a different split and are not compared with the scores in this paper.
+
+This paper contributes four things.
+First, a reproducible Track~1 system whose predictions are scored by the organizers' program, pinned to commit \texttt{2c3e909}.
+Second, lexical baselines on Tracks 1--4, including a directional TF-IDF model that keeps the two phrases in separate vectors.
+Third, a compact cross-encoder with a symmetric KL consistency penalty, plus an agreement decoder that writes reversed labels on linked pairs.
+Fourth, a quantitative and qualitative error analysis of the precommitted primary system on the English development split.
+Hyperparameters were fixed before development scores were read.
+The highest development weighted F1 belongs to a forced-reversible decoder; that run is reported as a stress test and does not replace the primary system.
+
+\section{Background and related work}
+
+\subsection{Task definition}
+
+Each instance is an ordered pair $(\textit{text1}, \textit{text2})$ with a label in
+\begin{quote}
+\texttt{EQUIVALENCE},\\
+\texttt{FORWARD\_ENTAILMENT},\\
+\texttt{BACKWARD\_ENTAILMENT},\\
+\texttt{NEGATIVE\_OTHER}.
+\end{quote}
+\texttt{FORWARD\_ENTAILMENT} means that \textit{text1} entails \textit{text2}: the first phrase is more specific and the second is more general.
+The reversal map is an involution on the first three labels.
+\texttt{NEGATIVE\_OTHER} collects PhrasIS relations outside that reversible set.
+Items with that gold label have no \texttt{reverse\_pair\_id}.
+
+The official metrics are weighted F1 over all four labels, SoftCons, and HardCons.
+SoftCons is the fraction of reversible development pairs whose predictions are both in the reversible set and whose second prediction is the reverse of the first.
+Predicting \texttt{NEGATIVE\_OTHER} on both sides is not soft-consistent.
+HardCons is the fraction of reversible pairs on which both directions match the gold labels.
+Prediction files contain exactly two columns, \texttt{instance\_id} and \texttt{label}.
+The scorer matches by identifier.
+
+\subsection{Data}
+
+We use the public train and development CSV files from the task repository at commit \texttt{2c3e909}. The full hash is in \texttt{third\_party/PINNED\_COMMIT.txt}.
+Tracks 1--3 have 3{,}042 training rows and 660 development rows.
+Track 4, the mixed-language track, has 18{,}252 training rows and 3{,}960 development rows.
+Splits are grouped by source \texttt{pair\_id}.
+Train and development pair identifiers are disjoint; the runner aborts if they are not.
+On Track~1 the training counts are 881 forward, 881 backward, 802 equivalence, and 478 \texttt{NEGATIVE\_OTHER}.
+The development supports, read only at scoring time, are 190, 190, 174, and 106.
+The loader refuses a split named \texttt{test} when a label column is present.
+The original PhrasIS release is not used for training.
+
+The organizers' repository includes scored random and majority baselines on the trial bundle.
+It does not publish an official baseline number on this development release.
+We therefore reimplement majority on the official train counts and report it with the same scorer as every other system.
+The task overview paper is marked TODO on the task site, so we cite the repository and the PhrasIS and LREC papers.
+
+\subsection{Prior modeling choices}
+
+BERT cross-encoders are a standard way to classify an ordered text pair, because token-type identifiers keep the two spans distinct \citep{devlin-etal-2019-bert}.
+Full BERT-base is larger than this course machine can fine-tune comfortably on CPU.
+We use the public 4-layer uncased checkpoint of \citet{turc-etal-2019-wellread} (\texttt{google/bert\_uncased\_L-4\_H-256\_A-4}, hidden size 256, four attention heads).
+The classification head is created at training time.
+
+A bag-of-ngrams linear model is the usual lexical baseline.
+Joining the two phrases into one string throws away which phrase is longer and which tokens belong to which side.
+We therefore also fit a directional variant whose only design change is to keep separate vectors and add overlap and length features.
+
+\section{System description}
+
+\subsection{Lexical systems}
+
+Each lexical system changes one modeling choice relative to the previous one, except the length rule, which is not trained.
+
+\textbf{Majority.}
+The predicted label is the most frequent training label.
+An exact tie keeps the earlier label in the official order.
+On Track~1, forward and backward entailment are tied at 881, so the tie breaks to \texttt{FORWARD\_ENTAILMENT}.
+Every development row receives that label.
+SoftCons is then zero, because a constant forward prediction is not the reverse of itself.
+
+\textbf{Length direction.}
+If \textit{text1} has more characters than \textit{text2}, the prediction is \texttt{FORWARD\_ENTAILMENT}.
+If it has fewer, the prediction is \texttt{BACKWARD\_ENTAILMENT}.
+Equal length predicts \texttt{EQUIVALENCE}.
+The rule uses no training labels.
+It is symmetric by construction, so SoftCons is 1 on every track.
+
+\textbf{Concatenated TF-IDF.}
+Word unigrams and bigrams and character n-grams of width 3--5 are computed on the string ``\textit{text1} \textit{text2}'', with \texttt{min\_df}${}=2$, sublinear TF, and feature caps of 40{,}000 and 20{,}000.
+A logistic regression classifier uses $C=2$, balanced class weights, LBFGS, and at most 1{,}000 iterations.
+The random seed is 42.
+
+\textbf{Directional TF-IDF.}
+The same vectorizers are fit on the union of \textit{text1} and \textit{text2}, then applied to each phrase separately.
+Nine extra features are concatenated and standardized: token counts, their difference, character lengths, their difference, Jaccard overlap, and the two directed overlap ratios.
+The classifier is unchanged.
+This is the lexical system the encoder is asked to beat.
+
+\subsection{Cross-encoder}
+
+The encoder reads the pair as a sequence-pair input with dynamic padding and a maximum length of 64 tokens.
+Training uses AdamW, learning rate $5\times 10^{-5}$, linear warmup for 10\% of the steps, then linear decay to zero, weight decay $0.01$ on all parameters except biases and layer-norm scales, and gradient clipping at $1.0$.
+The loss is cross-entropy with class weights $N / (K \cdot c_k)$, where $c_k$ is the training count of label $k$.
+The batch size is 32.
+We train for 8 epochs.
+Seeds are 42, 43, and 44.
+The device is CPU.
+Development labels are not read until the prediction file has been written.
+
+The cross-entropy system, \texttt{encoder\_ce}, uses that loss alone.
+The consistency system, \texttt{encoder\_consistency}, adds one term.
+Let $p$ be the predicted distribution of $(\textit{text1}, \textit{text2})$ and let $q$ be the predicted distribution of $(\textit{text2}, \textit{text1})$ after the forward and backward logits have been swapped back into the original label order.
+The extra loss is $\lambda$ times the symmetric KL,
+\[
+\frac{1}{2}\big(\mathrm{KL}(p\|q) + \mathrm{KL}(q\|p)\big),
+\]
+with $\lambda = 0.5$.
+Both orders already exist as training rows.
+The penalty couples them inside one update.
+The swapped pair is encoded in the same forward as the original pair.
+No development label enters this term.
+
+\subsection{Agreement decoding}
+
+Argmax on each row can assign a label and a partner label that do not reverse each other.
+Agreement decoding uses the phrase strings and \texttt{pair\_id}, which are present on unlabeled trial files.
+It does not read gold labels or \texttt{reverse\_pair\_id}.
+For each linked pair the two logit vectors are averaged after the partner vector has been aligned to the original label order.
+The argmax of that average is written on the first row, and its reverse is written on the partner.
+Unlinked rows, including gold \texttt{NEGATIVE\_OTHER} items, keep an independent argmax.
+
+The primary system is \texttt{encoder\_consistency\_decode}, which allows \texttt{NEGATIVE\_OTHER} in that average.
+\texttt{encoder\_consistency\_decode\_forced} sets the \texttt{NEGATIVE\_OTHER} logit to $-10^{9}$ before the argmax, so every linked pair receives a reversible label.
+On reversible pairs that mask makes SoftCons equal to 1 by construction.
+HardCons and weighted F1 remain empirical.
+This variant was specified before development scores were read, and it stays a reported stress test.
+
+\section{Experimental setup}
+
+All systems train on the official training split of the track they are scored on.
+Development files are used for scoring and, after predictions exist, for error analysis.
+There is no hidden test file in the public release.
+The evaluation window opens on 10 January 2027, so no leaderboard number is available.
+A future test file will be scored with the same prediction format.
+It will not be used to choose hyperparameters, which are already frozen in \texttt{src/diconli/config.py}.
+
+The English encoder runs on Track~1 only.
+An uncased English BERT is the wrong model for Spanish, Basque, and mixed pairs, so Tracks 2--4 receive the four lexical systems and no neural run.
+Lexical systems use one seed, so their standard deviation is zero.
+
+The machine is an AMD Ryzen 5 PRO 4650G with six cores and no CUDA GPU, running Python 3.10.11, PyTorch 2.2.2+cpu, Transformers 4.46.3, NumPy 1.26.4, scikit-learn 1.5.2, and pandas 2.2.3.
+A full \texttt{python reproduce.py run} is on the order of 60--90 minutes.
+\texttt{python reproduce.py verify} rescores every saved prediction file with \texttt{python -m evaluation\_functions} and checks the unit tests.
+A mismatch exits with status 1.
+Scores in this paper are copied from \texttt{results/summary.md} and \texttt{results/track1/error\_analysis.md} after that run.
+
+\section{Results}
+
+Table~\ref{tab:track1} reports Track~1 development means.
+For the encoder rows the interval is the standard deviation across three seeds.
+Table~\ref{tab:seeds} lists every seed of the primary system and of the forced decoder.
+Table~\ref{tab:tracks} reports the lexical systems on the other tracks.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+System & W-F1 & Soft & Hard & Acc. \\
+\midrule
+Majority & 0.1287 & 0.0000 & 0.0000 & 0.2879 \\
+Length & 0.4206 & 1.0000 & 0.6318 & 0.5303 \\
+TF-IDF, joined & 0.3868 & 0.3357 & 0.2094 & 0.3833 \\
+TF-IDF, directional & 0.6134 & 0.7653 & 0.5993 & 0.6121 \\
+Encoder, CE & 0.6419 & 0.7413 & 0.6318 & 0.6434 \\
+\quad seed std. & 0.0149 & 0.0110 & 0.0217 & 0.0174 \\
+Encoder, KL & 0.6488 & 0.7593 & 0.6402 & 0.6470 \\
+\quad seed std. & 0.0141 & 0.0163 & 0.0150 & 0.0145 \\
+KL + agreement & 0.6533 & 0.8556 & 0.6919 & 0.6505 \\
+\quad seed std. & 0.0217 & 0.0157 & 0.0199 & 0.0221 \\
+KL + forced & 0.7103 & 1.0000 & 0.7714 & 0.7172 \\
+\quad seed std. & 0.0228 & 0.0000 & 0.0199 & 0.0212 \\
+\bottomrule
+\end{tabular}
+\caption{Track 1 development scores from the organizers' scorer. Encoder rows are means over seeds 42, 43, and 44. The primary system is KL + agreement.}
+\label{tab:track1}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llccc}
+\toprule
+System & Seed & W-F1 & Soft & Hard \\
+\midrule
+Agreement & 42 & 0.6295 & 0.8484 & 0.6715 \\
+Agreement & 43 & 0.6720 & 0.8736 & 0.7112 \\
+Agreement & 44 & 0.6584 & 0.8448 & 0.6931 \\
+Forced & 42 & 0.6903 & 1.0000 & 0.7581 \\
+Forced & 43 & 0.7351 & 1.0000 & 0.7942 \\
+Forced & 44 & 0.7055 & 1.0000 & 0.7617 \\
+\bottomrule
+\end{tabular}
+\caption{Per-seed Track 1 development scores for the two decoders of the consistency model.}
+\label{tab:seeds}
+\end{table}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Track & System & W-F1 & Soft & Hard \\
+\midrule
+2 & Majority & 0.1287 & 0.0000 & 0.0000 \\
+2 & Length & 0.4326 & 1.0000 & 0.6462 \\
+2 & TF-IDF, joined & 0.3547 & 0.3141 & 0.1913 \\
+2 & TF-IDF, directional & 0.5744 & 0.7473 & 0.5668 \\
+3 & Majority & 0.1287 & 0.0000 & 0.0000 \\
+3 & Length & 0.4182 & 1.0000 & 0.6245 \\
+3 & TF-IDF, joined & 0.3690 & 0.3502 & 0.2094 \\
+3 & TF-IDF, directional & 0.5863 & 0.7581 & 0.5704 \\
+4 & Majority & 0.1287 & 0.0000 & 0.0000 \\
+4 & Length & 0.3759 & 1.0000 & 0.5866 \\
+4 & TF-IDF, joined & 0.3673 & 0.3767 & 0.2148 \\
+4 & TF-IDF, directional & 0.5573 & 0.8099 & 0.5854 \\
+\bottomrule
+\end{tabular}
+\caption{Lexical systems on Tracks 2 (Spanish), 3 (Basque), and 4 (mixed). No encoder was trained on these tracks.}
+\label{tab:tracks}
+\end{table}
+
+Majority weighted F1 is $0.1287$ because a single label cannot cover a four-way problem, and the tie break makes every prediction forward.
+The length rule is the clean illustration of the metric split: SoftCons is perfect and HardCons is $0.6318$, while weighted F1 is $0.4206$.
+Many entailments really are longer on the specific side.
+Equivalence and \texttt{NEGATIVE\_OTHER} are not length relations, so the rule spends its errors there.
+
+Joined TF-IDF is weak on direction (SoftCons $0.3357$, weighted F1 $0.3868$).
+Giving each phrase its own vector and adding overlap and length features raises weighted F1 to $0.6134$, SoftCons to $0.7653$, and HardCons to $0.5993$.
+That single change is the largest lexical gain in the study.
+
+Cross-entropy fine-tuning of BERT-mini improves weighted F1 by about three points over directional TF-IDF, to $0.6419 \pm 0.0149$, with SoftCons $0.7413 \pm 0.0110$.
+The KL penalty alone moves the mean to weighted F1 $0.6488$ and SoftCons $0.7593$.
+The change is smaller than the seed standard deviation of weighted F1, so we do not treat the KL term as a large accuracy gain.
+Agreement decoding is the change that moves consistency: SoftCons rises to $0.8556 \pm 0.0157$ and HardCons to $0.6919 \pm 0.0199$, with weighted F1 $0.6533 \pm 0.0217$.
+Seed 43 is the strongest primary run ($0.6720$ weighted F1).
+Seed 42 is the weakest ($0.6295$).
+The error analysis below uses seed 42, the first seed, so that the examples are tied to a file that was fixed before the mean was inspected.
+
+The forced decoder has the highest development weighted F1, $0.7103 \pm 0.0228$, with SoftCons exactly 1 and HardCons $0.7714 \pm 0.0199$.
+Part of the SoftCons gain is the mask, not a new semantic decision.
+The weighted F1 gain is real on this development split: forbidding \texttt{NEGATIVE\_OTHER} on linked pairs removes a class the model often assigns to true entailments and equivalences.
+\texttt{results/summary.json} records this system as \texttt{best\_on\_dev\_weighted\_f1}.
+The primary system name in the code remains \texttt{encoder\_consistency\_decode}.
+A test submission after 10 January 2027 should use the system named in that JSON field, and should say so, rather than silently presenting development-best numbers as the precommitted system.
+
+On Tracks 2--4 the same ordering appears.
+Directional TF-IDF is the strongest lexical system, with weighted F1 $0.5744$, $0.5863$, and $0.5573$.
+The length rule again has SoftCons 1 and weighted F1 in the low $0.4$s.
+Joined TF-IDF stays below the length rule on weighted F1.
+
+\section{Analysis and discussion}
+
+\subsection{Quantitative errors}
+
+The analysis covers the primary system at seed 42.
+The development split has 277 reversible pairs.
+Table~\ref{tab:outcomes} classifies them.
+The four counts of non-overlapping outcomes sum to 277.
+Hard-correct pairs are $186/277$, which is HardCons $0.6715$.
+There are 42 pairs on which both predictions are \texttt{NEGATIVE\_OTHER}.
+Those pairs are consistent with each other and still fail SoftCons, because the metric requires a reversible label.
+That count gives SoftCons $(277-42)/277 = 0.8484$, matching the scorer.
+No reversible pair received the same directional label on both sides, and no pair was inconsistent in the ``one side other'' sense.
+Agreement decoding is doing the job it was written to do.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Outcome & Pairs \\
+\midrule
+Hard correct & 186 \\
+Consistent, wrong relation & 42 \\
+Swapped direction & 7 \\
+Same direction both ways & 0 \\
+Both predicted \texttt{NEGATIVE\_OTHER} & 42 \\
+Other inconsistent & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Reversible Track 1 development pairs for \texttt{encoder\_consistency\_decode}, seed 42.}
+\label{tab:outcomes}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Label & Precision & Recall & F1 & Support \\
+\midrule
+Equivalence & 0.6081 & 0.5172 & 0.5590 & 174 \\
+Forward & 0.7421 & 0.7421 & 0.7421 & 190 \\
+Backward & 0.7194 & 0.7421 & 0.7306 & 190 \\
+Other & 0.3333 & 0.3962 & 0.3621 & 106 \\
+\bottomrule
+\end{tabular}
+\caption{Per-label development scores for the primary system, seed 42.}
+\label{tab:f1}
+\end{table}
+
+Table~\ref{tab:f1} shows that forward and backward entailment are the easy classes (F1 $0.7421$ and $0.7306$).
+Equivalence F1 is $0.5590$.
+\texttt{NEGATIVE\_OTHER} F1 is $0.3621$.
+The confusion matrix in Table~\ref{tab:cm} is nearly symmetric across forward and backward, which is what a reversal-aware decoder should produce.
+Of 174 equivalence items, 90 are correct, 40 are called \texttt{NEGATIVE\_OTHER}, and 22 fall on each entailment direction.
+Of 106 \texttt{NEGATIVE\_OTHER} items, 42 are correct.
+The model under-separates paraphrase from ``some other relation.''
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+Gold $\backslash$ pred. & Eq. & Fwd. & Bwd. & Other \\
+\midrule
+Equivalence & 90 & 22 & 22 & 40 \\
+Forward & 20 & 141 & 7 & 22 \\
+Backward & 20 & 7 & 141 & 22 \\
+Other & 18 & 20 & 26 & 42 \\
+\bottomrule
+\end{tabular}
+\caption{Track 1 development confusion matrix, primary system, seed 42. Rows are gold labels.}
+\label{tab:cm}
+\end{table}
+
+Length remains a strong cue on the development split itself.
+Mean character difference $\mathrm{len}(\textit{text1})-\mathrm{len}(\textit{text2})$ is $+6.32$ for forward entailment and $-6.32$ for backward entailment.
+The fraction of rows with a longer \textit{text1} is $0.884$ and $0.084$ for those two labels.
+Equivalence is balanced ($0.00$ mean difference, fraction $0.460$).
+\texttt{NEGATIVE\_OTHER} is close to balanced (mean $-0.64$, fraction $0.406$).
+The length rule's HardCons of $0.6318$ is the ceiling of that cue.
+The primary system's HardCons of $0.6715$ on seed 42 is only a few points above it, while its weighted F1 is much higher because it can predict equivalence and \texttt{NEGATIVE\_OTHER} at all.
+
+\subsection{Examples}
+
+The following pairs are the shortest failures written by the analysis script for seed 42.
+Hard-correct pairs are omitted there on purpose.
+
+Consistent and wrong.
+\texttt{US} versus \texttt{the U.S.} is gold equivalence and predicted backward entailment; the reverse is predicted forward.
+\texttt{Pile} versus \texttt{a heap} shows the same pattern.
+\texttt{fall sick} versus \texttt{ill} is gold equivalence and predicted forward entailment.
+The decoder is reversible and the label is still the wrong reversible label.
+Abbreviations, articles, and paraphrase are being read as specificity.
+
+Swapped direction.
+Only seven reversible pairs have the two entailment directions exchanged.
+\texttt{Two girls} versus \texttt{Girls} is gold backward entailment and predicted forward.
+\texttt{Saudi Women} versus \texttt{Saudis} is the same error.
+\texttt{Two cows} versus \texttt{Three cows} is also predicted as if the first phrase were more specific.
+Number and set phrases are a thin slice of the data, and the length cue points the wrong way when the shorter phrase is the more specific one (\texttt{Girls} is shorter than \texttt{Two girls} but more general).
+
+False other.
+\texttt{clash} versus \texttt{Brief clashes} is gold backward entailment and predicted \texttt{NEGATIVE\_OTHER} on both sides.
+\texttt{on Thursday} versus \texttt{Thursday} is gold forward entailment and predicted \texttt{NEGATIVE\_OTHER} both ways.
+\texttt{upside-down} versus \texttt{inverted} is gold equivalence and predicted \texttt{NEGATIVE\_OTHER} both ways.
+These are the pairs that cost SoftCons.
+Several are lexical equivalences or light modifiers that a small encoder does not treat as entailment.
+
+\subsection{Limitations}
+
+The encoder is a 4-layer model trained on CPU for a fixed recipe.
+A larger English model might raise equivalence and \texttt{NEGATIVE\_OTHER} F1.
+We did not retune $\lambda$, the learning rate, or the number of epochs after seeing development scores.
+Train cross-entropy was still easing slightly at epoch 8; eight epochs stays the recipe.
+The error analysis is one seed, and seed 42 is the weakest primary seed, so the example counts are a lower snapshot than the three-seed mean.
+Tracks 2--4 have no neural system.
+There is no official test score.
+Pilot LREC figures must not be read as numbers on this development split.
+
+\section{Conclusion and future work}
+
+Directional structure is available from surface length, and a linear model that keeps the two phrases apart already reaches weighted F1 $0.6134$ on English development data.
+A compact cross-encoder adds a few points of weighted F1.
+A KL penalty on swapped pairs changes the profile only slightly.
+Agreement decoding raises SoftCons and HardCons, and it removes direction-inconsistent pair errors on this split.
+Forcing a reversible label maximizes SoftCons by construction and also has the best development weighted F1.
+The precommitted primary system remains agreement decoding with \texttt{NEGATIVE\_OTHER} allowed.
+
+When the test window opens, the repository can score an unlabeled test file in the official two-column format.
+The submission system should be the one recorded as best on development weighted F1, currently the forced decoder, and the paper's distinction between that choice and the precommitted system should be kept.
+Registering the team on CodaBench, with a name that includes the course code, is still required for the course performance marks.
+Further modeling that would address the observed errors is a better treatment of abbreviations, light modifiers, and number phrases, and a multilingual encoder for Tracks 2--4.
+
+\section{Ethics, limitations, and AI-tool use}
+
+The phrases are derived from public image captions and news headlines through PhrasIS.
+This project did not collect new text, did not annotate new labels, and did not train on the original PhrasIS release.
+Development labels were used for scoring and error analysis after predictions were written.
+Test labels were not available and are refused by the loader if a labeled test file is passed in.
+The English-only encoder means the reported neural numbers do not describe Spanish, Basque, or mixed-language performance.
+Those tracks are reported with lexical systems so the gap is visible.
+Consistency metrics can look strong when the decisions are wrong; the length rule is the example we ask a reader to keep in view before treating SoftCons as a quality score.
+
+An AI coding assistant (Cursor, Grok) was used to implement the repository, run the experiments, and draft this paper and the slides.
+Every score comes from executing the code and from the organizers' scorer.
+No score was typed in by hand.
+The team is responsible for the submission and has to be able to explain the loader, the loss, the decoder, and the tables.
+
+\bibliography{references}
+
+\appendix
+\section{Author contributions}
+
+Legal names were not present in the project brief used to build this repository.
+Replace each placeholder before submission.
+The course requires every row to be experiment or model work.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{p{0.26\linewidth}p{0.66\linewidth}}
+\toprule
+Member & Experiments and model work \\
+\midrule
+Name required & Data loader, split-leakage checks, and scorer wiring \\
+Name required & Majority, length, and TF-IDF baselines, including the directional features \\
+Name required & Cross-encoder fine-tuning and the symmetric KL penalty \\
+Name required & Agreement decoding, the forced-reversible ablation, and the error analysis \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

@@ -1,0 +1,263 @@
+{
+  "track": 1,
+  "predictions": "C:/Users/Adham/Pictures/college/results/track1/encoder_consistency_decode/seed42/dev_predictions.csv",
+  "counts": {
+    "hard_correct": 186,
+    "consistent_wrong": 42,
+    "swapped_direction": 7,
+    "same_direction_both_ways": 0,
+    "false_other": 42,
+    "other_inconsistent": 0
+  },
+  "reversible_pairs": 277,
+  "per_label": {
+    "BACKWARD_ENTAILMENT": {
+      "f1": 0.7305699481865285,
+      "false_negative": 49,
+      "false_positive": 55,
+      "label": "BACKWARD_ENTAILMENT",
+      "precision": 0.7193877551020408,
+      "predicted": 196,
+      "recall": 0.7421052631578947,
+      "support": 190,
+      "true_positive": 141
+    },
+    "EQUIVALENCE": {
+      "f1": 0.5590062111801243,
+      "false_negative": 84,
+      "false_positive": 58,
+      "label": "EQUIVALENCE",
+      "precision": 0.6081081081081081,
+      "predicted": 148,
+      "recall": 0.5172413793103449,
+      "support": 174,
+      "true_positive": 90
+    },
+    "FORWARD_ENTAILMENT": {
+      "f1": 0.7421052631578947,
+      "false_negative": 49,
+      "false_positive": 49,
+      "label": "FORWARD_ENTAILMENT",
+      "precision": 0.7421052631578947,
+      "predicted": 190,
+      "recall": 0.7421052631578947,
+      "support": 190,
+      "true_positive": 141
+    },
+    "NEGATIVE_OTHER": {
+      "f1": 0.3620689655172413,
+      "false_negative": 64,
+      "false_positive": 84,
+      "label": "NEGATIVE_OTHER",
+      "precision": 0.3333333333333333,
+      "predicted": 126,
+      "recall": 0.39622641509433965,
+      "support": 106,
+      "true_positive": 42
+    }
+  },
+  "confusion_matrix": {
+    "BACKWARD_ENTAILMENT": {
+      "BACKWARD_ENTAILMENT": 141,
+      "EQUIVALENCE": 20,
+      "FORWARD_ENTAILMENT": 7,
+      "NEGATIVE_OTHER": 22
+    },
+    "EQUIVALENCE": {
+      "BACKWARD_ENTAILMENT": 22,
+      "EQUIVALENCE": 90,
+      "FORWARD_ENTAILMENT": 22,
+      "NEGATIVE_OTHER": 40
+    },
+    "FORWARD_ENTAILMENT": {
+      "BACKWARD_ENTAILMENT": 7,
+      "EQUIVALENCE": 20,
+      "FORWARD_ENTAILMENT": 141,
+      "NEGATIVE_OTHER": 22
+    },
+    "NEGATIVE_OTHER": {
+      "BACKWARD_ENTAILMENT": 26,
+      "EQUIVALENCE": 18,
+      "FORWARD_ENTAILMENT": 20,
+      "NEGATIVE_OTHER": 42
+    }
+  },
+  "length_diagnostics": {
+    "EQUIVALENCE": {
+      "n": 174,
+      "mean_len_text1_minus_text2": 0.0,
+      "fraction_text1_longer": 0.45977011494252873
+    },
+    "FORWARD_ENTAILMENT": {
+      "n": 190,
+      "mean_len_text1_minus_text2": 6.315789473684211,
+      "fraction_text1_longer": 0.8842105263157894
+    },
+    "BACKWARD_ENTAILMENT": {
+      "n": 190,
+      "mean_len_text1_minus_text2": -6.315789473684211,
+      "fraction_text1_longer": 0.08421052631578947
+    },
+    "NEGATIVE_OTHER": {
+      "n": 106,
+      "mean_len_text1_minus_text2": -0.6415094339622641,
+      "fraction_text1_longer": 0.4056603773584906
+    }
+  },
+  "examples": {
+    "hard_correct": [
+      {
+        "left_id": "dico_phrasis_0000859__en-en__flipped",
+        "right_id": "dico_phrasis_0000859__en-en__original",
+        "gold_left": "EQUIVALENCE",
+        "gold_right": "EQUIVALENCE",
+        "pred_left": "EQUIVALENCE",
+        "pred_right": "EQUIVALENCE",
+        "text1": "aged 91",
+        "text2": "at 91",
+        "partner_text1": "at 91",
+        "partner_text2": "aged 91"
+      },
+      {
+        "left_id": "dico_phrasis_0000559__en-en__flipped",
+        "right_id": "dico_phrasis_0000559__en-en__original",
+        "gold_left": "FORWARD_ENTAILMENT",
+        "gold_right": "BACKWARD_ENTAILMENT",
+        "pred_left": "FORWARD_ENTAILMENT",
+        "pred_right": "BACKWARD_ENTAILMENT",
+        "text1": "A man",
+        "text2": "A person",
+        "partner_text1": "A person",
+        "partner_text2": "A man"
+      },
+      {
+        "left_id": "dico_phrasis_0001444__en-en__flipped",
+        "right_id": "dico_phrasis_0001444__en-en__original",
+        "gold_left": "BACKWARD_ENTAILMENT",
+        "gold_right": "FORWARD_ENTAILMENT",
+        "pred_left": "BACKWARD_ENTAILMENT",
+        "pred_right": "FORWARD_ENTAILMENT",
+        "text1": "A person",
+        "text2": "A man",
+        "partner_text1": "A man",
+        "partner_text2": "A person"
+      }
+    ],
+    "consistent_wrong": [
+      {
+        "left_id": "dico_phrasis_0000896__en-en__flipped",
+        "right_id": "dico_phrasis_0000896__en-en__original",
+        "gold_left": "EQUIVALENCE",
+        "gold_right": "EQUIVALENCE",
+        "pred_left": "BACKWARD_ENTAILMENT",
+        "pred_right": "FORWARD_ENTAILMENT",
+        "text1": "US",
+        "text2": "the U.S.",
+        "partner_text1": "the U.S.",
+        "partner_text2": "US"
+      },
+      {
+        "left_id": "dico_phrasis_0001175__en-en__flipped",
+        "right_id": "dico_phrasis_0001175__en-en__original",
+        "gold_left": "EQUIVALENCE",
+        "gold_right": "EQUIVALENCE",
+        "pred_left": "BACKWARD_ENTAILMENT",
+        "pred_right": "FORWARD_ENTAILMENT",
+        "text1": "Pile",
+        "text2": "a heap",
+        "partner_text1": "a heap",
+        "partner_text2": "Pile"
+      },
+      {
+        "left_id": "dico_phrasis_0000875__en-en__flipped",
+        "right_id": "dico_phrasis_0000875__en-en__original",
+        "gold_left": "EQUIVALENCE",
+        "gold_right": "EQUIVALENCE",
+        "pred_left": "FORWARD_ENTAILMENT",
+        "pred_right": "BACKWARD_ENTAILMENT",
+        "text1": "fall sick",
+        "text2": "ill",
+        "partner_text1": "ill",
+        "partner_text2": "fall sick"
+      }
+    ],
+    "swapped_direction": [
+      {
+        "left_id": "dico_phrasis_0001527__en-en__flipped",
+        "right_id": "dico_phrasis_0001527__en-en__original",
+        "gold_left": "BACKWARD_ENTAILMENT",
+        "gold_right": "FORWARD_ENTAILMENT",
+        "pred_left": "FORWARD_ENTAILMENT",
+        "pred_right": "BACKWARD_ENTAILMENT",
+        "text1": "Two girls",
+        "text2": "Girls",
+        "partner_text1": "Girls",
+        "partner_text2": "Two girls"
+      },
+      {
+        "left_id": "dico_phrasis_0001551__en-en__flipped",
+        "right_id": "dico_phrasis_0001551__en-en__original",
+        "gold_left": "BACKWARD_ENTAILMENT",
+        "gold_right": "FORWARD_ENTAILMENT",
+        "pred_left": "FORWARD_ENTAILMENT",
+        "pred_right": "BACKWARD_ENTAILMENT",
+        "text1": "Saudi Women",
+        "text2": "Saudis",
+        "partner_text1": "Saudis",
+        "partner_text2": "Saudi Women"
+      },
+      {
+        "left_id": "dico_phrasis_0001945__en-en__flipped",
+        "right_id": "dico_phrasis_0001945__en-en__original",
+        "gold_left": "BACKWARD_ENTAILMENT",
+        "gold_right": "FORWARD_ENTAILMENT",
+        "pred_left": "FORWARD_ENTAILMENT",
+        "pred_right": "BACKWARD_ENTAILMENT",
+        "text1": "Two cows",
+        "text2": "Three cows",
+        "partner_text1": "Three cows",
+        "partner_text2": "Two cows"
+      }
+    ],
+    "same_direction_both_ways": [],
+    "false_other": [
+      {
+        "left_id": "dico_phrasis_0001727__en-en__flipped",
+        "right_id": "dico_phrasis_0001727__en-en__original",
+        "gold_left": "BACKWARD_ENTAILMENT",
+        "gold_right": "FORWARD_ENTAILMENT",
+        "pred_left": "NEGATIVE_OTHER",
+        "pred_right": "NEGATIVE_OTHER",
+        "text1": "clash",
+        "text2": "Brief clashes",
+        "partner_text1": "Brief clashes",
+        "partner_text2": "clash"
+      },
+      {
+        "left_id": "dico_phrasis_0000284__en-en__flipped",
+        "right_id": "dico_phrasis_0000284__en-en__original",
+        "gold_left": "FORWARD_ENTAILMENT",
+        "gold_right": "BACKWARD_ENTAILMENT",
+        "pred_left": "NEGATIVE_OTHER",
+        "pred_right": "NEGATIVE_OTHER",
+        "text1": "on Thursday",
+        "text2": "Thursday",
+        "partner_text1": "Thursday",
+        "partner_text2": "on Thursday"
+      },
+      {
+        "left_id": "dico_phrasis_0000788__en-en__flipped",
+        "right_id": "dico_phrasis_0000788__en-en__original",
+        "gold_left": "EQUIVALENCE",
+        "gold_right": "EQUIVALENCE",
+        "pred_left": "NEGATIVE_OTHER",
+        "pred_right": "NEGATIVE_OTHER",
+        "text1": "upside-down",
+        "text2": "inverted",
+        "partner_text1": "inverted",
+        "partner_text2": "upside-down"
+      }
+    ],
+    "other_inconsistent": []
+  }
+}
