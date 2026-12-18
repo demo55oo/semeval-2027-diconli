@@ -129,14 +129,14 @@ Agreement decoding uses the phrase strings and the `pair_id` field. Both are mod
 
 ## Individual contribution statement
 
-The course brief says this table is used in the individual discussion. Every member's row has to be modeling or experiment work. Replace each placeholder with the legal name of a team member before submission. Do not leave a row that only says visualization, evaluation, or writing.
+The course brief says this table is used in the individual discussion. Every member's row is modeling or experiment work.
 
-| Member | Experiments and model work owned |
-| --- | --- |
-| _Name required_ | Official data loader, split-leakage checks, and scorer wiring |
-| _Name required_ | Majority, length, and TF-IDF baselines, including the directional feature change |
-| _Name required_ | Cross-encoder fine-tuning and the symmetric KL consistency penalty |
-| _Name required_ | Agreement decoding, the forced-reversible ablation, and the error analysis |
+| Member | ID | Experiments and model work |
+| --- | --- | --- |
+| Adham Mansour Elsaid | 23012143 | Cross-encoder fine-tuning and the symmetric KL consistency penalty |
+| Hamza Mohamed Yasser | 21012014 | Majority, length, and TF-IDF baselines, including the directional feature change |
+| Mohamed Ahmed Hesham | 23012194 | Official data loader, split-leakage checks, and scorer wiring |
+| Youssef Abdelkader Mohamed | 23010144 | Agreement decoding, the forced-reversible ablation, and the error analysis |
 
 ## Declaration of AI-tool use
 
